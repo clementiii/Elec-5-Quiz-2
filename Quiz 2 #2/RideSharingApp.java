@@ -1,115 +1,96 @@
 import javax.swing.*;
 import java.awt.*;
-import java.awt.event.*;
 
 public class RideSharingApp extends JFrame {
     
     private RideManager rideManager;
-    private JTextArea outputArea;
-    private JComboBox<String> vehicleTypeCombo;
-    private JTextField licensePlateField;
-    private JTextField driverNameField;
-    private JTextField baseFareField;
-    private JTextField distanceField;
-    private JTextField passengersField;
+    private CardLayout cardLayout;
+    private JPanel mainPanel;
     private JComboBox<String> vehicleSelectCombo;
     
     public RideSharingApp() {
         rideManager = new RideManager();
         
-        setTitle("Ride Sharing System - OOP Demo");
-        setSize(900, 700);
+        setTitle("Ride Sharing System");
+        setSize(500, 400);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setLayout(new BorderLayout(10, 10));
         
-        JPanel topPanel = createTopPanel();
-        JPanel centerPanel = createCenterPanel();
-        JPanel bottomPanel = createBottomPanel();
+        cardLayout = new CardLayout();
+        mainPanel = new JPanel(cardLayout);
         
-        add(topPanel, BorderLayout.NORTH);
-        add(centerPanel, BorderLayout.CENTER);
-        add(bottomPanel, BorderLayout.SOUTH);
+        mainPanel.add(createMainMenu(), "menu");
+        mainPanel.add(createRegisterPanel(), "register");
+        mainPanel.add(createBookRidePanel(), "book");
         
+        add(mainPanel);
         setVisible(true);
     }
-
-    private JPanel createTopPanel() {
+    
+    private JPanel createMainMenu() {
         JPanel panel = new JPanel();
-        panel.setLayout(new GridLayout(6, 2, 5, 5));
-        panel.setBorder(BorderFactory.createTitledBorder("Add Vehicle (Demonstrates Encapsulation & Polymorphism)"));
+        panel.setLayout(new GridBagLayout());
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(10, 10, 10, 10);
+        gbc.gridx = 0;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
         
-        panel.add(new JLabel("Vehicle Type:"));
-        vehicleTypeCombo = new JComboBox<>(new String[]{"Car", "Motorcycle", "Van"});
-        panel.add(vehicleTypeCombo);
+        JLabel titleLabel = new JLabel("Ride Sharing System", SwingConstants.CENTER);
+        titleLabel.setFont(new Font("Arial", Font.BOLD, 24));
+        gbc.gridy = 0;
+        panel.add(titleLabel, gbc);
         
-        panel.add(new JLabel("License Plate:"));
-        licensePlateField = new JTextField();
-        panel.add(licensePlateField);
+        JButton registerBtn = new JButton("Register Vehicle");
+        registerBtn.setPreferredSize(new Dimension(200, 40));
+        registerBtn.addActionListener(e -> cardLayout.show(mainPanel, "register"));
+        gbc.gridy = 1;
+        panel.add(registerBtn, gbc);
         
-        panel.add(new JLabel("Driver Name:"));
-        driverNameField = new JTextField();
-        panel.add(driverNameField);
+        JButton bookRideBtn = new JButton("Book a Ride");
+        bookRideBtn.setPreferredSize(new Dimension(200, 40));
+        bookRideBtn.addActionListener(e -> cardLayout.show(mainPanel, "book"));
+        gbc.gridy = 2;
+        panel.add(bookRideBtn, gbc);
         
-        panel.add(new JLabel("Base Fare (₱):"));
-        baseFareField = new JTextField("50");
-        panel.add(baseFareField);
+        JButton summaryBtn = new JButton("View Summary");
+        summaryBtn.setPreferredSize(new Dimension(200, 40));
+        summaryBtn.addActionListener(e -> showSummary());
+        gbc.gridy = 3;
+        panel.add(summaryBtn, gbc);
+        
+        JButton exitBtn = new JButton("Exit");
+        exitBtn.setPreferredSize(new Dimension(200, 40));
+        exitBtn.addActionListener(e -> System.exit(0));
+        gbc.gridy = 4;
+        panel.add(exitBtn, gbc);
+        
+        return panel;
+    }
+    
+    private JPanel createRegisterPanel() {
+        JPanel panel = new JPanel();
+        panel.setLayout(new BorderLayout(10, 10));
+        panel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+        
+        JPanel formPanel = new JPanel(new GridLayout(5, 2, 10, 10));
+        
+        formPanel.add(new JLabel("Vehicle Type:"));
+        JComboBox<String> vehicleTypeCombo = new JComboBox<>(new String[]{"Car", "Motorcycle", "Van"});
+        formPanel.add(vehicleTypeCombo);
+        
+        formPanel.add(new JLabel("License Plate:"));
+        JTextField licensePlateField = new JTextField();
+        formPanel.add(licensePlateField);
+        
+        formPanel.add(new JLabel("Driver Name:"));
+        JTextField driverNameField = new JTextField();
+        formPanel.add(driverNameField);
+        
+        formPanel.add(new JLabel("Base Fare (₱):"));
+        JTextField baseFareField = new JTextField("50");
+        formPanel.add(baseFareField);
         
         JButton addButton = new JButton("Add Vehicle");
-        addButton.addActionListener(new AddVehicleListener());
-        panel.add(addButton);
-        
-        JButton clearButton = new JButton("Clear Output");
-        clearButton.addActionListener(e -> outputArea.setText(""));
-        panel.add(clearButton);
-        
-        return panel;
-    }
-
-    private JPanel createCenterPanel() {
-        JPanel panel = new JPanel();
-        panel.setLayout(new BorderLayout());
-        panel.setBorder(BorderFactory.createTitledBorder("Output (Shows Dynamic Method Dispatch)"));
-        
-        outputArea = new JTextArea();
-        outputArea.setEditable(false);
-        outputArea.setFont(new Font("Monospaced", Font.PLAIN, 12));
-        JScrollPane scrollPane = new JScrollPane(outputArea);
-        
-        panel.add(scrollPane, BorderLayout.CENTER);
-        
-        return panel;
-    }
-
-    private JPanel createBottomPanel() {
-        JPanel panel = new JPanel();
-        panel.setLayout(new GridLayout(4, 2, 5, 5));
-        panel.setBorder(BorderFactory.createTitledBorder("Simulate Ride (Interface & Abstraction Demo)"));
-        
-        panel.add(new JLabel("Select Vehicle:"));
-        vehicleSelectCombo = new JComboBox<>();
-        panel.add(vehicleSelectCombo);
-        
-        panel.add(new JLabel("Distance (km):"));
-        distanceField = new JTextField("10");
-        panel.add(distanceField);
-        
-        panel.add(new JLabel("Passengers (Van only):"));
-        passengersField = new JTextField("1");
-        panel.add(passengersField);
-        
-        JButton rideButton = new JButton("Start Ride");
-        rideButton.addActionListener(new SimulateRideListener());
-        panel.add(rideButton);
-        
-        JButton summaryButton = new JButton("Show Summary");
-        summaryButton.addActionListener(e -> showSummary());
-        panel.add(summaryButton);
-        
-        return panel;
-    }
-
-    class AddVehicleListener implements ActionListener {
-        public void actionPerformed(ActionEvent e) {
+        addButton.addActionListener(e -> {
             try {
                 String type = (String) vehicleTypeCombo.getSelectedItem();
                 String license = licensePlateField.getText();
@@ -117,7 +98,8 @@ public class RideSharingApp extends JFrame {
                 double baseFare = Double.parseDouble(baseFareField.getText());
                 
                 if (license.isEmpty() || driver.isEmpty()) {
-                    outputArea.append("ERROR: Please fill all fields!\n");
+                    JOptionPane.showMessageDialog(this, 
+                        "Please fill all fields!", "Error", JOptionPane.ERROR_MESSAGE);
                     return;
                 }
 
@@ -138,25 +120,55 @@ public class RideSharingApp extends JFrame {
                 rideManager.addVehicle(vehicle);
                 vehicleSelectCombo.addItem(type + " - " + license + " (" + driver + ")");
                 
-                outputArea.append("✓ Added " + type + " | License: " + license + " | Driver: " + driver + "\n");
-                outputArea.append("  Demonstrates ENCAPSULATION: Private fields accessed via getters\n");
-                outputArea.append("  Demonstrates POLYMORPHISM: Vehicle reference holds " + type + " object\n\n");
+                JOptionPane.showMessageDialog(this,
+                    "Vehicle registered successfully!\n\nType: " + type + "\nLicense: " + license + "\nDriver: " + driver,
+                    "Success", JOptionPane.INFORMATION_MESSAGE);
 
                 licensePlateField.setText("");
                 driverNameField.setText("");
                 
             } catch (NumberFormatException ex) {
-                outputArea.append("ERROR: Invalid base fare amount!\n");
+                JOptionPane.showMessageDialog(this,
+                    "Invalid base fare amount!", "Error", JOptionPane.ERROR_MESSAGE);
             }
-        }
+        });
+        formPanel.add(addButton);
+        
+        JButton backButton = new JButton("Back to Menu");
+        backButton.addActionListener(e -> cardLayout.show(mainPanel, "menu"));
+        formPanel.add(backButton);
+        
+        panel.add(formPanel, BorderLayout.CENTER);
+        
+        return panel;
     }
-
-    class SimulateRideListener implements ActionListener {
-        public void actionPerformed(ActionEvent e) {
+    
+    private JPanel createBookRidePanel() {
+        JPanel panel = new JPanel();
+        panel.setLayout(new BorderLayout(10, 10));
+        panel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+        
+        JPanel formPanel = new JPanel(new GridLayout(4, 2, 10, 10));
+        
+        formPanel.add(new JLabel("Select Vehicle:"));
+        vehicleSelectCombo = new JComboBox<>();
+        formPanel.add(vehicleSelectCombo);
+        
+        formPanel.add(new JLabel("Distance (km):"));
+        JTextField distanceField = new JTextField("10");
+        formPanel.add(distanceField);
+        
+        formPanel.add(new JLabel("Passengers (Van only):"));
+        JTextField passengersField = new JTextField("1");
+        formPanel.add(passengersField);
+        
+        JButton rideButton = new JButton("Start Ride");
+        rideButton.addActionListener(e -> {
             try {
                 int selectedIndex = vehicleSelectCombo.getSelectedIndex();
                 if (selectedIndex < 0) {
-                    outputArea.append("ERROR: Please select a vehicle first!\n");
+                    JOptionPane.showMessageDialog(this,
+                        "Please select a vehicle first!", "Error", JOptionPane.ERROR_MESSAGE);
                     return;
                 }
                 
@@ -173,21 +185,14 @@ public class RideSharingApp extends JFrame {
                     ((Motorcycle) vehicle).setCurrentDistance(distance);
                 }
                 
-                outputArea.append("\n========================================\n");
-                outputArea.append("Starting ride simulation...\n");
-                outputArea.append("Demonstrates INTERFACE: Rideable methods called\n");
-                outputArea.append("Demonstrates ABSTRACTION: calculateFare() is abstract in Vehicle\n");
-                outputArea.append("========================================\n\n");
-
                 if (vehicle instanceof Rideable) {
                     Rideable rideable = (Rideable) vehicle;
                     rideable.startRide();
-                    
-                    outputArea.append("\n>> Calculating fare using POLYMORPHISM...\n");
-                    outputArea.append(">> Each vehicle type has different calculation!\n\n");
 
                     String breakdown = rideable.getFareBreakdown();
-                    outputArea.append(breakdown + "\n");
+                    
+                    JOptionPane.showMessageDialog(this,
+                        breakdown, "Ride Complete", JOptionPane.INFORMATION_MESSAGE);
                     
                     rideable.endRide();
                     
@@ -195,19 +200,25 @@ public class RideSharingApp extends JFrame {
                 }
                 
             } catch (NumberFormatException ex) {
-                outputArea.append("ERROR: Invalid distance or passenger count!\n");
+                JOptionPane.showMessageDialog(this,
+                    "Invalid distance or passenger count!", "Error", JOptionPane.ERROR_MESSAGE);
             }
-        }
+        });
+        formPanel.add(rideButton);
+        
+        JButton backButton = new JButton("Back to Menu");
+        backButton.addActionListener(e -> cardLayout.show(mainPanel, "menu"));
+        formPanel.add(backButton);
+        
+        panel.add(formPanel, BorderLayout.CENTER);
+        
+        return panel;
     }
 
     private void showSummary() {
-        outputArea.append("\n" + "=".repeat(50) + "\n");
-        outputArea.append("RIDE SUMMARY\n");
-        outputArea.append("=".repeat(50) + "\n");
-        outputArea.append("Total vehicles: " + rideManager.getVehicles().size() + "\n");
-        outputArea.append("Total rides: " + rideManager.getRideHistory().size() + "\n");
-        outputArea.append("\n>> This demonstrates ENCAPSULATION:\n");
-        outputArea.append("   Data is protected and accessed through methods\n\n");
+        String summary = "Total vehicles registered: " + rideManager.getVehicles().size() + "\n";
+        summary += "Total rides completed: " + rideManager.getRideHistory().size();
+        JOptionPane.showMessageDialog(this, summary, "Summary", JOptionPane.INFORMATION_MESSAGE);
     }
     
     public static void main(String[] args) {
